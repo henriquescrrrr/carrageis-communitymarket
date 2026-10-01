@@ -1,7 +1,7 @@
 name: CommunityMarket
 version: '${project.version}'
 main: pt.henrique.communityMarket.CommunityMarket
-api-version: '1.21'
+api-version: "26.3"
 description: A GUI-only marketplace plugin for fixed-price listings and auctions
 author: Henrique
 website: https://github.com/henriquescrrrr/carrageis-communitymarket

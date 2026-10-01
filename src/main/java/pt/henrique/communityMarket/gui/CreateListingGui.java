@@ -327,8 +327,7 @@ public class CreateListingGui implements MarketGui {
                     // Creation failed AFTER we removed the items - give them back so nothing is lost.
                     ItemStack refund = listItem.clone();
                     refund.setAmount(amount);
-                    ItemStack leftover = InventoryUtil.giveItem(player, refund);
-                    if (leftover != null) {
+                    for (ItemStack leftover : InventoryUtil.giveItemSplit(player, refund)) {
                         plugin.getClaimService().addClaimItem(player.getUniqueId(), leftover,
                                 pt.henrique.communityMarket.model.ClaimItem.ClaimReason.ADMIN_RETURN,
                                 "Listing creation failed");

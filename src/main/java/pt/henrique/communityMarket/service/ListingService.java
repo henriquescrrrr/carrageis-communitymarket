@@ -52,7 +52,9 @@ public class ListingService {
             return CompletableFuture.completedFuture(-1);
         }
 
-        if (plugin.getConfigManager().isMaterialBlacklisted(item.getType())) {
+        // Last gate before persistence: applies the blacklist to the payload too,
+        // so a banned material cannot enter the market inside a container.
+        if (!plugin.getTransactionService().validateItem(item).isValid()) {
             return CompletableFuture.completedFuture(-1);
         }
 
@@ -229,17 +231,19 @@ public class ListingService {
                                     Bukkit.getScheduler().runTask(plugin, () -> {
                                         ItemStack item = listing.getItem().clone();
                                         item.setAmount(listing.getAmount());
-                                        ItemStack leftover = InventoryUtil.giveItem(buyer, item);
+                                        java.util.List<ItemStack> leftovers = InventoryUtil.giveItemSplit(buyer, item);
 
-                                        if (leftover != null) {
-                                            // Couldn't fit in inventory, add to claim storage
-                                            ClaimItem claimItem = new ClaimItem(
-                                                    buyer.getUniqueId(),
-                                                    leftover,
-                                                    ClaimItem.ClaimReason.PURCHASE_FULL_INVENTORY,
-                                                    "Listing #" + listingId
-                                            );
-                                            plugin.getDatabaseManager().addClaimItem(claimItem);
+                                        if (!leftovers.isEmpty()) {
+                                            // Couldn't fit in inventory, add to claim storage.
+                                            // Every leftover stack is stored, not just the first.
+                                            for (ItemStack leftover : leftovers) {
+                                                plugin.getDatabaseManager().addClaimItem(new ClaimItem(
+                                                        buyer.getUniqueId(),
+                                                        leftover,
+                                                        ClaimItem.ClaimReason.PURCHASE_FULL_INVENTORY,
+                                                        "Listing #" + listingId
+                                                ));
+                                            }
                                             buyer.sendMessage(plugin.getMessageManager().getPrefixed("messages.claim-inventory-full"));
                                         }
                                     });

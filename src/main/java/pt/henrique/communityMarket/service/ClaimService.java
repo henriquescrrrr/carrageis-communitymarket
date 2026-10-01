@@ -77,9 +77,10 @@ public class ClaimService {
 
                                 // Give item to player on main thread
                                 Bukkit.getScheduler().runTask(plugin, () -> {
-                                    ItemStack leftover = InventoryUtil.giveItem(player, claimItem.getItem());
-                                    if (leftover != null) {
-                                        // This shouldn't happen since we checked space, but just in case
+                                    // Every leftover stack is re-stored, not just the first:
+                                    // an item stored before the split fix can be several
+                                    // stacks wide and must not lose the tail.
+                                    for (ItemStack leftover : InventoryUtil.giveItemSplit(player, claimItem.getItem())) {
                                         plugin.getDatabaseManager().addClaimItem(new ClaimItem(
                                                 player.getUniqueId(),
                                                 leftover,
@@ -118,8 +119,7 @@ public class ClaimService {
                             ItemStack itemToGive = item.getItem();
                             ClaimItem source = item;
                             Bukkit.getScheduler().runTask(plugin, () -> {
-                                ItemStack leftover = InventoryUtil.giveItem(player, itemToGive);
-                                if (leftover != null) {
+                                for (ItemStack leftover : InventoryUtil.giveItemSplit(player, itemToGive)) {
                                     // Inventory filled up mid-claim: put the remainder back into
                                     // claim storage instead of silently destroying the items.
                                     plugin.getDatabaseManager().addClaimItem(new ClaimItem(

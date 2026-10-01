@@ -3,6 +3,7 @@ package pt.henrique.communityMarket.service;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import pt.henrique.communityMarket.CommunityMarket;
+import pt.henrique.communityMarket.util.ContainerItemUtil;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -22,6 +23,11 @@ public class TransactionService {
     /**
      * Validates an item before it can be listed or auctioned.
      * Checks material blacklist, keywords in name/lore, and other restrictions.
+     * <p>
+     * Prices here are set by the seller and the item is transferred intact, so a
+     * loaded container is not refused. What is refused is a banned material or a
+     * banned lore keyword hidden inside a shulker box, a bundle, a sulfur cube
+     * bucket or a crossbow, so every rule is applied to the payload as well.
      *
      * @param item The item to validate
      * @return ValidationResult with success status and error message if applicable
@@ -29,6 +35,23 @@ public class TransactionService {
     public ValidationResult validateItem(ItemStack item) {
         if (item == null || item.getType().isAir()) {
             return new ValidationResult(false, "invalid-item");
+        }
+
+        ValidationResult own = validateSingleStack(item);
+        if (!own.isValid()) return own;
+
+        for (ItemStack nested : ContainerItemUtil.flattenPayload(item)) {
+            ValidationResult inner = validateSingleStack(nested);
+            if (!inner.isValid()) return inner;
+        }
+
+        return new ValidationResult(true, null);
+    }
+
+    /** Applies the blacklist rules to one stack, ignoring anything it contains. */
+    private ValidationResult validateSingleStack(ItemStack item) {
+        if (item == null || item.getType().isAir()) {
+            return new ValidationResult(true, null);
         }
 
         // Check material blacklist
