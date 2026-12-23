@@ -5,6 +5,15 @@ All notable changes to CommunityMarket will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-23
+
+Requires Minecraft 26.4 or 26.4.1 and Java 25. On 26.3 use 2.1.0, on 26.2 2.0.0, on 1.21.x the 1.x release.
+
+### Changed
+
+- Built against Paper 26.4 on Java 25. Tested on Paper 26.4 build 71 and 26.4.1 build 83; Paper marks both as alpha, and there was no stable build when this was released. The same jar runs on 26.4 and 26.4.1. `api-version` is now `26.4`.
+- Checked against 26.4: no new item holds other items, and the new blocks, potions and items fall into the existing categories.
+
 ## [2.1.0] - 2026-10-01
 
 Requires Minecraft 26.3 and Java 25. On 26.2 use 2.0.0; on 1.21.x use the 1.x release.
